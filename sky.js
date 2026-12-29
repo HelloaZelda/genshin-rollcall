@@ -26,20 +26,20 @@ export function track(t){
  const a=keys[i-1],b=keys[i],f=(t-a[0])/(b[0]-a[0])
  return a.map((x,j)=>x+(b[j]-x)*f)
 }
-function layer(stage,reveal=false,count=1){
+function layer(stage,reveal=false,count=1,fx){
  const renderer=new T.WebGLRenderer({powerPreference:'high-performance'})
  renderer.outputColorSpace=T.LinearSRGBColorSpace
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(53,1,.04,100)
  const params={t:0,multi:+(count>1),ratio:1,px:1,opening:+reveal,
    frameSize:new T.Vector2(),offset:new T.Vector2(),head:new T.Vector2(),axis:new T.Vector2(),
-   tint:new T.Color()}
+   captureFX:+(fx?.special==='radiance'),tint:new T.Color()}
  const uniforms=Object.fromEntries(Object.entries(params).map(([k,value])=>[k,{value}]))
  function add(obj){obj.frustumCulled=false;scene.add(obj)}
  add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms,vertexShader:screen,fragmentShader:reveal?nebula:film,depthWrite:false})))
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(Float32Array.from({length:(reveal?660:310)*3},()=>Math.random()),3))
  add(new T.Points(geometry,new T.ShaderMaterial({uniforms,vertexShader:shardVertex,fragmentShader:shardPixel,transparent:true,blending:T.AdditiveBlending,depthWrite:false})))
- const update=reveal?null:meteors(scene,camera,count)
+ const update=reveal?null:meteors(scene,camera,count,params.tint)
  let composer,bloom,slow=0,last,scale=1
  const canvas=renderer.domElement
  canvas.className=reveal?'aura':'flight'
@@ -77,6 +77,10 @@ function layer(stage,reveal=false,count=1){
    const focus=.394+.106*pan+.096*tilt
    const room=W-frameSize.x
    offset.set(T.MathUtils.clamp((focus-.5)*W,-room*.5,room*.5),0)
+   const c=params.tint.set(fx.color).convertLinearToSRGB()
+   if(fx.special==='radiance'){
+    c.setRGB(1,.55,.08).lerp(new T.Color(.84+.15*Math.cos(8*t),.18,.96),T.MathUtils.smoothstep(t,3.39,3.9))
+   }else if(fx.special==='aurora')c.setHSL(.48+.1*Math.sin(6*t),1,.6)
    update(t,params)
   }
   const now=performance.now()
@@ -99,9 +103,9 @@ function layer(stage,reveal=false,count=1){
 function tryLayer(...args){
  try{return layer(...args)}catch(error){console.warn('WebGL 降级',error);return null}
 }
-export function fly(stage,done,count){
+export function fly(stage,done,count,style){
  if(reduced()&&!stage.classList.contains('testing')){done();return}
- const fx=tryLayer(stage,false,count)
+ const fx=tryLayer(stage,false,count,style)
  if(!fx){done();return}
  let cancelled=false,raf,start
  function stop(){

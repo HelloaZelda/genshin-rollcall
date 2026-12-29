@@ -12,11 +12,11 @@ await click('#full');console.log('fullscreen',await p.evaluate(()=>!!document.fu
 await click('#list');const absent=await p.locator('#names label').first().textContent();await click('label');await click('#close')
 let all=[]
 for(let n of [1,3,10]){
- await click('[data-n="'+n+'"]')
+ await p.fill('#count',String(n));await click('#many')
  if(n===1){console.log('WebGL',await p.locator('canvas').count());await p.waitForSelector('#result b');await click('#result b')}
  else if(n===3){for(let j=0;j<3;j++){await p.waitForSelector('#result b');await click('#result b')}}
  else await click('#skip')
- let a=(await p.locator('#result h2').allTextContents()).slice(1);assert.equal(a.length,n);all.push(...a);await click('#result button')
+ let a=await p.locator('aside h2').allTextContents();while(await p.isEnabled('#more')){await click('#more');a.push(...await p.locator('aside h2').allTextContents())}assert.equal(a.length,n);all.push(...a);await click('#back')
 }
 assert.equal(new Set(all).size,14);assert(!all.includes(absent));await click('#reset');console.log(await p.innerText('#status'))
 for(let [width,height] of [[390,844],[768,1024],[1280,720]]){await p.setViewportSize({width,height});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}

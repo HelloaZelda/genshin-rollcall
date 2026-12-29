@@ -1,7 +1,7 @@
 import {clouds} from './clouds'
 // Coordinates in units of the master film's height. Positive y points up.
 export const shared = `
-uniform float t,ratio,multi;
+uniform float t,ratio,multi,captureFX;
 uniform vec2 frameSize,offset,head,axis;
 uniform vec3 tint;
 varying vec2 uv0;
@@ -35,7 +35,7 @@ void main(){
  vec2 p=(uv0-.5)*frameSize+offset;
  vec2 d=p-head;
  float gold=rise(2.79,3.14);
- vec3 color=mix(ice,sun,gold);
+ vec3 color=mix(ice,tint,gold);
  float flight=rise(.9,1.25)*(1.-rise(4.48,4.63))+rise(5.25,5.44);
  float approach=pulse(1.46,.097);
  float plunge=rise(5.62,5.98);
@@ -69,7 +69,16 @@ void main(){
  }
  float blast=pulse(3.56,.058)+pulse(5.96,.144);
  float flare=rise(3.48,3.55)*(1.-rise(3.62,4.42));
- col+=vec3(.89,.52,.35)*flare*(.68+.63*exp(-length(d)*3.3));
+ if(captureFX>.5 && t>3.35 && t<4.8){
+   float age=t-3.35;
+   float a=atan(d.y,d.x);
+   float r=length(d);
+   vec3 prism=.56+.44*cos(vec3(.0,2.15,4.3)+a*3.-age*7.);
+   float ring=exp(-110.*abs(r-.44*age))+.7*exp(-170.*abs(r-.32*age));
+   float beams=pow(abs(cos(a*8.+age*1.5)),32.)*exp(-r*5.);
+   col+=(prism+vec3(.42,.0,.35))*(ring+beams)*rise(3.35,3.6)*(1.-rise(4.15,4.8));
+ }
+ col+=tint*flare*(.68+.63*exp(-length(d)*3.3));
  float rays=atan(d.y,d.x);
  float spokes=pow(abs(sin(rays*13.+.6*sin(31.*rays)+t)),14.);
  col+=blast*vec3(1.,.75,.44)*spokes*exp(-length(d)*3.1)*1.3;
@@ -110,7 +119,7 @@ void main(){
  float seed=position.x,u=position.y,v=position.z;
  float radius=0.,power=0.;
  vec2 p;
- vec3 c=mix(ice,sun,rise(2.8,3.1));
+ vec3 c=mix(ice,tint,rise(2.8,3.1));
  float a=seed*6.283185;
  dir=vec2(cos(a),sin(a));
  style=v;
@@ -169,11 +178,14 @@ void main(){
 export const home=shared+clouds+`
 void main(){
  vec2 p=(uv0-.5)*vec2(ratio,1.);
- vec2 d=p-vec2(-.12*min(1.,ratio),.225);
- vec3 c=portal(d,t*.095,1.04);
- float l=length(d);
- c+=vec3(.59,.88,1.)*(exp(-l*41.)+exp(-abs(d.y)*360.-abs(d.x)*15.));
- c*=.78-.23*smoothstep(.15,.69,length(p));
- gl_FragColor=vec4(c,1.);
+ vec3 sky=mix(vec3(.76,.93,1.),vec3(.11,.42,.85),uv0.y);
+ vec2 q=p*vec2(3.,5.)+vec2(t*.009,3.);
+ float f=fractal(q+fractal(q*1.5)*.45);
+ float v=f+abs(p.x)*.12-.17*p.y;
+ float a=smoothstep(.54,.63,v);
+ vec3 cloud=mix(vec3(.58,.75,.99),vec3(1.,.997,.99),smoothstep(.56,.67,v+.035*mist(q*12.)));
+ sky=mix(sky,cloud,a);
+ sky+=vec3(.34,.28,.17)*exp(-length(p-vec2(.08,.41))*5.);
+ gl_FragColor=vec4(sky,1.);
 }
 `

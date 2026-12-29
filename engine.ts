@@ -1,5 +1,5 @@
 import {unzipSync,strFromU8} from 'fflate'
-export const sample=Array.from({length:34},(_,i)=>String(i+1).padStart(2,'0')+' 号')
+export const sample='林知夏 沈星河 苏云舟 江望舒 陆清言 夏之遥 方子墨 顾晚晴 叶书宁 徐星野 陈安然 季明川 何小满 林予安 吕青禾 周景行 李初阳 张念一 许朝雨 白沐辰 罗可心 唐乐言 宋雨桐 丁一诺 郑南星 吴沐风 赵锦书 刘若溪 黄知行 孟云帆'.split(' ')
 export function random(n:number){
  const a=new Uint32Array(1), bound=2**32-(2**32%n)
  do{crypto.getRandomValues(a)}while(a[0]>=bound)
@@ -22,7 +22,8 @@ export function up(s:State,d=day()){
 export function pool(s:State){return s.names.filter(x=>!s.absent.includes(x)&&!s.seen.includes(x))}
 export function draw(s:State,count:number,d=day(),rng=random){
  const active=up(s,d),eligible=pool(s)
- if(!count||eligible.length<count) throw Error('本轮剩余人数不足')
+ if(!Number.isSafeInteger(count)||count<1)throw Error('请输入正整数抽数')
+ if(eligible.length<count) throw Error('本轮剩余人数不足')
  const items:Item[]=[]
  while(items.length<count){
   const weights=eligible.map(n=>active.includes(n)?3:1)

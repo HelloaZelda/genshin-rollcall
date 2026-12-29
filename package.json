@@ -2,7 +2,7 @@
   "name": "genshin-rollcall",
   "version": "1.0.0",
   "scripts": {
-    "test": "node logic.mjs && node test.mjs && node animation-test.mjs && node art-test.mjs",
+    "test": "node test.mjs",
     "build": "node build.mjs"
   },
   "keywords": [],

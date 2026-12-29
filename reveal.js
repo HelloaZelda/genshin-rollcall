@@ -14,4 +14,4 @@ export function dial(){
  }).join('')
  return '<svg class="orbit" viewBox="-210 -210 420 420" fill="none" stroke="currentColor" stroke-width=".65"><circle r="189"/><circle r="184"/><circle r="159" stroke-dasharray="1 7"/>'+marks+'<path opacity=".55" d="M0 -184L184 0 0 184 -184 0Z M130 -130H-130V130H130Z"/></svg>'
 }
-export const stars=Array.from({length:5},(_,i)=>'<span style="--n:'+i+'">★</span>').join('')
+export const stars=length=>Array.from({length},(_,i)=>'<span style="--n:'+i+'">★</span>').join('')
